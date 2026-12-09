@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## v10 — Mandarin story collection expansion\n- Added six original Mandarin graded stories with 17–24 sentence-aligned Chinese/English pairs.\n- Expanded the total library from 72 to 78 stories; Mandarin now has 18 stories.\n- Added the Mandarin story file to the app shell and versioned the service-worker cache to `lingua-v10`.\n- Updated story-data tests to cover the 78-story library and all six new stories.
 
 ## v9 — Story-first expansion
 - Added 18 substantial stories, three per language, bringing the library to 72 stories (12 per language).
