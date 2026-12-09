@@ -27,17 +27,30 @@ for (const [lang, sentence] of Object.entries(samples)) {
   const it = await LinguaEngine.enrich('casa', 'it'); assert.equal(it.meaning, 'house; home');
   const es = await LinguaEngine.enrich('hola', 'es'); assert.equal(es.meaning, 'hello');
   assert.ok(LinguaEngine.lemmaCandidates('hablando','es').includes('hablar'));
+  assert.ok(LinguaEngine.lemmaCandidates('acheté','fr').includes('acheter'));
+  assert.ok(LinguaEngine.lemmaCandidates('achetée','fr').includes('acheter'));
+  const offlineAchete = await LinguaEngine.enrich('acheté','fr');
+  assert.equal(offlineAchete.meaning,'to buy');
+  assert.equal(offlineAchete.lemma,'acheter');
   assert.match(LinguaEngine.grammarHint('Kaffee','de','noun'),/capitalized/);
 
   // Mock online services to validate response parsing without depending on the network.
   global.fetch = async (url) => {
-    if (String(url).includes('wiktionary.org')) return {ok:true,json:async()=>({fr:[{partOfSpeech:'adverb',definitions:[{definition:'in a rapid manner',examples:[{text:'Il marche rapidement.'}]}]}]})};
+    if (String(url).includes('wiktionary.org')) {
+      const term=decodeURIComponent(String(url).split('/').pop());
+      if(term==='acheté')return {ok:true,json:async()=>({fr:[{partOfSpeech:'verb',definitions:[{definition:'past participle of acheter'}]}]})};
+      if(term==='acheter')return {ok:true,json:async()=>({fr:[{partOfSpeech:'verb',definitions:[{definition:'To acquire something in exchange for money.'}]}]})};
+      return {ok:true,json:async()=>({fr:[{partOfSpeech:'adverb',definitions:[{definition:'in a rapid manner',examples:[{text:'Il marche rapidement.'}]}]}]})};
+    }
     if (String(url).includes('jisho.org')) return {ok:true,json:async()=>({data:[{japanese:[{word:'図書館',reading:'としょかん'}],senses:[{english_definitions:['library'],parts_of_speech:['Noun']}]}]})};
     if (String(url).includes('mymemory')) return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'I am reading.'}})};
     throw new Error('Unexpected test URL: '+url);
   };
   const onlineFr = await LinguaEngine.enrich('rapidement','fr');
   assert.equal(onlineFr.meaning,'in a rapid manner'); assert.equal(onlineFr.source,'Wiktionary');
+  const onlineAchete = await LinguaEngine.enrich('acheté','fr');
+  assert.equal(onlineAchete.meaning,'To acquire something in exchange for money.');
+  assert.equal(onlineAchete.lemma,'acheter');
   const onlineJa = await LinguaEngine.enrich('図書館','ja');
   assert.equal(onlineJa.reading,'としょかん'); assert.equal(onlineJa.meaning,'library');
   assert.equal(await LinguaEngine.translate('Je lis.','fr','Je lis un livre.'),'I am reading.');
