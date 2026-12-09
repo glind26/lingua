@@ -6,7 +6,7 @@
  */
 (function (root) {
   'use strict';
-  const CACHE_KEY = 'lingua_engine_cache_v2';
+  const CACHE_KEY = 'lingua_engine_cache_v3';
   let cache = {};
   try { cache = JSON.parse(root.localStorage?.getItem(CACHE_KEY) || '{}'); } catch (_) {}
   const saveCache = () => { try { root.localStorage?.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (_) {} };
@@ -37,7 +37,7 @@
       '好き':['liked; favorite','adjective','すき'],'本':['book','noun','ほん'],'駅':['station','noun','えき'],
       '電車':['train','noun','でんしゃ'],'時間':['time; hour','noun','じかん'],'大丈夫':['okay; all right','expression','だいじょうぶ']
     },
-    fr: {'bonjour':['hello','interjection'],'bonsoir':['good evening','interjection'],'merci':['thank you','interjection'],'maison':['house; home','noun'],'livre':['book','noun'],'manger':['to eat','verb'],'boire':['to drink','verb'],'ami':['friend','noun'],'aujourd’hui':['today','adverb'],'être':['to be','verb'],'avoir':['to have','verb'],'faire':['to do; to make','verb']},
+    fr: {'bonjour':['hello','interjection'],'bonsoir':['good evening','interjection'],'merci':['thank you','interjection'],'maison':['house; home','noun'],'livre':['book','noun'],'manger':['to eat','verb'],'boire':['to drink','verb'],'acheter':['to buy','verb'],'ami':['friend','noun'],'aujourd’hui':['today','adverb'],'être':['to be','verb'],'avoir':['to have','verb'],'faire':['to do; to make','verb']},
     de: {'hallo':['hello','interjection'],'danke':['thank you','interjection'],'haus':['house','noun'],'buch':['book','noun'],'essen':['to eat; food','verb/noun'],'trinken':['to drink','verb'],'freund':['friend','noun'],'heute':['today','adverb'],'sein':['to be','verb'],'haben':['to have','verb'],'machen':['to do; to make','verb']},
     it: {'ciao':['hello; bye','interjection'],'grazie':['thank you','interjection'],'casa':['house; home','noun'],'libro':['book','noun'],'mangiare':['to eat','verb'],'bere':['to drink','verb'],'amico':['friend','noun'],'oggi':['today','adverb'],'essere':['to be','verb'],'avere':['to have','verb'],'fare':['to do; to make','verb']},
     es: {'hola':['hello','interjection'],'gracias':['thank you','interjection'],'casa':['house; home','noun'],'libro':['book','noun'],'comer':['to eat','verb'],'beber':['to drink','verb'],'amigo':['friend','noun'],'hoy':['today','adverb'],'ser':['to be','verb'],'estar':['to be','verb'],'tener':['to have','verb'],'hacer':['to do; to make','verb']}
@@ -63,7 +63,7 @@
     const add = (s) => { if (s && s.length >= 2 && !out.includes(s)) out.push(s); };
     // Conservative candidate generation. A candidate is only accepted if a dictionary confirms it.
     const rules = {
-      fr: [[/(?:ées|és|ée|é)$/,''],[/(?:ais|ait|aient|ions|iez)$/,'er'],[/(?:ons|ez|ent)$/,'er'],[/(?:es|s)$/,'']],
+      fr: [[/(?:ées|és|ée|é)$/,'er'],[/(?:ais|ait|aient|ions|iez)$/,'er'],[/(?:ons|ez|ent)$/,'er'],[/(?:es|s)$/,'']],
       es: [[/(?:ando)$/,'ar'],[/(?:iendo)$/,'er'],[/(?:ados|adas|ido|ida)$/,''],[/(?:aron)$/,'ar'],[/(?:ieron)$/,'er'],[/(?:as|áis|an|es|éis|en)$/,''],[/(?:os|as)$/,'o']],
       it: [[/(?:ando)$/,'are'],[/(?:endo)$/,'ere'],[/(?:ati|ate|ato|ata)$/,'are'],[/(?:uti|ute|uto|uta)$/,'ere'],[/(?:i|e)$/,'o'],[/(?:iamo)$/,'are']],
       de: [[/(?:ern|eln)$/,''],[/(?:est|et|en|st|t)$/,''],[/(?:ern|er|e|n|s)$/,'']]
@@ -124,7 +124,7 @@
         const defs = (entry.definitions || []).map(d => ({
           meaning:(d.definition || '').replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),
           example:(d.examples || []).map(x => (x.text || '').replace(/<[^>]*>/g,'')).find(Boolean) || ''
-        })).filter(d => d.meaning);
+        })).filter(d => d.meaning && !/^(?:past|present|perfect|imperfect|future|conditional|subjunctive)?\s*(?:participle|conjugated form|inflected form|form)\s+of\s+/i.test(d.meaning));
         if (defs.length) {
           const result = {meaning:defs.slice(0,3).map(d=>d.meaning).join('; '),pos:entry.partOfSpeech || 'word',example:defs.find(d=>d.example)?.example || '',lemma:term,source:'Wiktionary'};
           cache[key] = result; saveCache(); return result;
@@ -140,8 +140,9 @@
       const found = await lookupWiktionary(candidate, lang);
       if (found) return {...found, lemma:candidate, inflected:candidate !== text};
     }
-    const local = lexicon[lang]?.[text] || lexicon[lang]?.[text.toLowerCase()];
-    return local ? {meaning:local[0],pos:local[1],lemma:text,source:'Lingua starter dictionary'} : null;
+    const localCandidate = candidates.find(candidate => lexicon[lang]?.[candidate] || lexicon[lang]?.[candidate.toLowerCase()]);
+    const local = localCandidate ? (lexicon[lang]?.[localCandidate] || lexicon[lang]?.[localCandidate.toLowerCase()]) : null;
+    return local ? {meaning:local[0],pos:local[1],lemma:localCandidate,inflected:localCandidate !== text,source:'Lingua starter dictionary'} : null;
   }
 
   function grammarHint(text, lang, pos) {
