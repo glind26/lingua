@@ -27,6 +27,7 @@ for (const [lang, sentence] of Object.entries(samples)) {
   const it = await LinguaEngine.enrich('casa', 'it'); assert.equal(it.meaning, 'house; home');
   const es = await LinguaEngine.enrich('hola', 'es'); assert.equal(es.meaning, 'hello');
   assert.ok(LinguaEngine.lemmaCandidates('hablando','es').includes('hablar'));
+  global.fetch = async () => { throw new Error('Offline test'); };
   assert.ok(LinguaEngine.lemmaCandidates('acheté','fr').includes('acheter'));
   assert.ok(LinguaEngine.lemmaCandidates('achetée','fr').includes('acheter'));
   const offlineAchete = await LinguaEngine.enrich('acheté','fr');
