@@ -108,7 +108,7 @@ button{font:inherit;cursor:pointer} .app{max-width:760px;margin:auto;min-height:
 </div>
 <nav class="bottomnav"><div class="navinner"><button class="navitem active" data-view="libraryView"><b>⌂</b>Library</button><button class="navitem" data-view="vocabView"><b>▤</b>Vocabulary</button><button class="navitem" data-view="progressView"><b>◷</b>Progress</button></div></nav>
 <div class="word-sheet" id="wordSheet"><div class="sheet"><div class="grab"></div><div class="sheet-top"><div><h2 class="word-big" id="sheetWord"></h2><p class="word-phonetic" id="sheetPhonetic"></p></div><button class="close" id="closeSheet">✕</button></div><p class="meaning" id="sheetMeaning"></p><p class="detail" id="sheetDetail"></p><p class="detail" id="engineStatus">Offline dictionary ready.</p><div class="sheet-actions"><button id="contextLookup">⌕ Context lookup</button><button id="speakWord">▶ Hear word</button><button class="save" id="saveWord">＋ Save word</button></div></div></div>
-<script src="./language-engine.js"></script><script src="./learning-model.js"></script><script src="./story-library.js"></script><script src="./legacy-story-expansions.js"></script>
+<script src="./language-engine.js"></script><script src="./learning-model.js"></script><script src="./story-library.js"></script><script src="./legacy-story-expansions.js"></script><script src="./mandarin-story-expansion.js"></script>
 <script>
 const LANGS=[
  {id:'all',label:'All languages',flag:'✦'},
@@ -206,6 +206,7 @@ const STORIES=[
 ];
 if(window.LinguaLegacyExpansion)window.LinguaLegacyExpansion(STORIES);
 STORIES.push(...(window.LinguaStoryLibrary || []));
+STORIES.push(...(window.LinguaMandarinExpansion || []));
 const $=id=>document.getElementById(id);
 let activeLang='all',activeLevel='all',currentStory=null,sentenceIndex=0,currentWord=null,fontLarge=false,studyWord=null,studyRevealed=false;
 const readJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(_){return fallback}};
