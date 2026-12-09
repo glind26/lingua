@@ -9,7 +9,8 @@ assert.ok(match,'Base story collection should be present');
 const sandbox={Intl,window:{}};
 vm.runInNewContext('const STORIES=['+match[1]+']; globalThis.baseStories=STORIES;',sandbox);
 vm.runInNewContext(fs.readFileSync(path.join(root,'story-library.js'),'utf8'),sandbox);
-vm.runInNewContext(fs.readFileSync(path.join(root,'legacy-story-expansions.js'),'utf8'),sandbox);\nvm.runInNewContext(fs.readFileSync(path.join(root,'mandarin-story-expansion.js'),'utf8'),sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(root,'legacy-story-expansions.js'),'utf8'),sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(root,'mandarin-story-expansion.js'),'utf8'),sandbox);
 sandbox.window.LinguaLegacyExpansion(sandbox.baseStories);
 const stories=[...sandbox.baseStories,...sandbox.window.LinguaStoryLibrary,...sandbox.window.LinguaMandarinExpansion];
 assert.equal(stories.length,78,'Expected 78 stories total');
@@ -33,7 +34,7 @@ for(const story of extended){
 }
 const average=extended.reduce((n,s)=>n+s.sentences.length,0)/extended.length;
 assert.ok(average>=10,'Extended story average should be at least ten sentences');
-const newest=extended.slice(-18);
-assert.equal(newest.length,18,'Expected 18 new stories in v9');
+const newest=extended.slice(-24);
+assert.equal(newest.length,24,'Expected 24 new stories in v9 and v10');
 for(const story of newest)assert.ok(story.sentences.length>=15,story.id+' should have at least fifteen sentences');
 console.log('PASS 78 stories, 12 per language plus 18 Mandarin, all prototypes expanded, 24 new v9/v10 stories with >=15 sentences, translations, and token structure');
