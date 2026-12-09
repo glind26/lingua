@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lingua">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Lingua — Read your way</title>
+<style>
+:root{--bg:#f7f5f0;--paper:#fffefa;--ink:#22231f;--muted:#85867e;--line:#e9e6dd;--green:#315e4b;--green2:#e7efe9;--gold:#e8bd68;--shadow:0 14px 40px rgba(39,42,34,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer} .app{max-width:760px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(90px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 24px}.brand{font-family:Georgia,serif;font-size:26px;letter-spacing:-1px}.brand span{color:var(--green)}.top-actions{display:flex;gap:8px}.iconbtn{border:1px solid var(--line);background:var(--paper);border-radius:50%;width:40px;height:40px;font-size:17px}
+.hero{padding:22px 2px 18px}.eyebrow{font-size:11px;letter-spacing:1.7px;text-transform:uppercase;color:var(--green);font-weight:700}.hero h1{font:36px/1.08 Georgia,serif;letter-spacing:-1.2px;margin:10px 0}.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.filters{display:flex;gap:8px;overflow:auto;padding:12px 0 16px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:#66675f;padding:9px 13px;border-radius:99px;font-size:12px}.chip.active{background:var(--green);border-color:var(--green);color:white}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 12px}.section-head h2{font:23px Georgia,serif;margin:0}.smallmuted{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.story-card{background:var(--paper);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 3px 14px rgba(40,40,30,.025);text-align:left;padding:0;color:inherit}.cover{height:112px;padding:16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(135deg,#e9e5d9,#d8e1d8);position:relative;overflow:hidden}.cover:after{content:"";position:absolute;width:130px;height:130px;border:1px solid rgba(255,255,255,.6);border-radius:50%;right:-22px;bottom:-72px}.cover .emoji{font-size:36px;z-index:1}.cover .langtag{font-size:10px;letter-spacing:1px;font-weight:700;background:rgba(255,255,255,.72);padding:6px 8px;border-radius:99px;z-index:1}.story-info{padding:13px 13px 15px}.story-info h3{font:18px Georgia,serif;margin:0 0 5px}.story-info p{font-size:12px;color:var(--muted);margin:0 0 12px}.meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}.level{background:var(--green2);color:var(--green);padding:5px 7px;border-radius:6px;font-weight:700}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,254,250,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}.navinner{max-width:500px;width:100%;display:flex;justify-content:space-around}.navitem{border:0;background:none;color:#92938b;font-size:11px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:70px}.navitem b{font-size:20px;font-weight:400}.navitem.active{color:var(--green)}
+.view{display:none}.view.active{display:block}
+.reader-head{display:flex;align-items:center;justify-content:space-between;padding:8px 0 18px}.back{border:0;background:none;font-size:14px;color:var(--green);padding:8px 0}.reader-tools{display:flex;gap:8px}.tool{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 11px;font-size:12px}
+.story-kicker{font-size:10px;color:var(--green);font-weight:700;letter-spacing:1.4px;text-transform:uppercase}.reader-title{font:34px/1.12 Georgia,serif;letter-spacing:-.8px;margin:8px 0 8px}.reader-sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.progress{height:3px;background:#e9e6dd;border-radius:9px;margin-bottom:22px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:var(--green)}
+.reading-card{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:22px 19px;box-shadow:var(--shadow);margin-bottom:14px}.sentence{font-size:23px;line-height:1.9;letter-spacing:.1px}.word{display:inline;border:0;background:transparent;color:var(--ink);padding:0 1px;border-radius:5px;line-height:1.8}.word:focus,.word.selected{background:#e8efe9;outline:0;color:var(--green)}.sentence-translation{display:none;border-top:1px solid var(--line);padding-top:14px;margin-top:15px;color:#77796f;font-size:15px;line-height:1.6}.sentence-translation.show{display:block}.sentence-actions{display:flex;justify-content:space-between;align-items:center;margin-top:17px}.textbtn{border:0;background:none;color:var(--green);font-size:12px;padding:5px 0}.reader-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 2px}.reader-footer button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:11px 16px;color:var(--ink);font-size:13px}.reader-footer button.primary{background:var(--green);color:white;border-color:var(--green)}
+.word-sheet{position:fixed;inset:0;background:rgba(25,27,23,.28);display:none;align-items:flex-end;z-index:10}.word-sheet.open{display:flex}.sheet{background:var(--paper);border-radius:23px 23px 0 0;width:100%;max-width:760px;margin:auto;padding:12px 22px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.12);animation:rise .2s ease}.grab{width:38px;height:4px;border-radius:5px;background:#d9d7cf;margin:0 auto 20px}.sheet-top{display:flex;justify-content:space-between;align-items:flex-start}.word-big{font:32px Georgia,serif;margin:0 0 5px}.word-phonetic{color:var(--green);font-size:14px;margin:0 0 16px}.close{border:0;background:#f1efe9;border-radius:50%;width:32px;height:32px}.meaning{font-size:18px;margin:0 0 8px}.detail{color:var(--muted);font-size:13px;line-height:1.5}.sheet-actions{display:flex;gap:9px;margin-top:22px}.sheet-actions button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:13px;font-size:13px}.sheet-actions .save{background:var(--green);border-color:var(--green);color:white}
+.list-empty{text-align:center;padding:55px 15px;color:var(--muted)}.list-empty .big{font-size:34px;margin-bottom:12px}.saved-row{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}.saved-row strong{font:19px Georgia,serif}.vocab-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.vocab-tools select,.vocab-tools input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 11px;color:var(--ink);font:13px -apple-system;min-width:0}.vocab-tools input{flex:1}.vocab-tools button{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;color:var(--green);font-size:12px}.study-card{background:var(--green2);border-radius:16px;padding:18px;margin-bottom:16px}.study-card .study-word{font:29px Georgia,serif;margin:4px 0 10px}.study-card .study-answer{min-height:24px;color:var(--green);font-size:15px}.study-card button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:12px}.saved-row small{display:block;color:var(--muted);margin-top:4px}.engine-token{border:0;border-bottom:1px dotted #8ba391;background:#edf3ee;color:#294f3d;border-radius:6px;padding:3px 6px;margin:2px;font-size:15px}.engine-result{background:#f2f0e9;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.5}
+@keyframes rise{from{transform:translateY(20px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.cover{height:130px}.hero h1{font-size:42px}.app{padding-left:28px;padding-right:28px}}
+
+/* v6 learning dashboard and spaced repetition */
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.dash-stat{background:#f1efe7;border:1px solid var(--line);border-radius:14px;padding:14px}
+.dash-stat strong{display:block;font:26px Georgia,serif;color:var(--green)}
+.dash-stat small{color:var(--muted);font-size:12px}
+.goal-track{height:8px;border-radius:20px;background:#e5e2d9;overflow:hidden;margin:10px 0 5px}
+.goal-track span{display:block;height:100%;background:var(--green);border-radius:20px;width:0}
+.review-panel{background:#f2f0e9;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.review-panel .study-word{font:30px Georgia,serif;text-align:center;padding:20px 0 10px}
+.review-panel .study-answer{text-align:center;min-height:42px;color:var(--muted);padding:8px}
+.review-ratings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.review-ratings button{border:1px solid var(--line);border-radius:10px;padding:10px 4px;background:#fffefa;color:var(--ink);font-size:12px}
+.review-ratings button:disabled{opacity:.4}
+.review-ratings button strong{display:block;font-size:13px;margin-bottom:3px}
+.continue-card{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#fffefa;margin:12px 0 16px}
+.continue-card .continue-icon{font-size:26px}
+.continue-card .continue-copy{flex:1;min-width:0}
+.continue-card strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continue-card small{color:var(--muted)}
+.continue-card button{background:var(--green);color:white;border:0;border-radius:10px;padding:9px 12px}
+@media(min-width:600px){.dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* v7 backup, goals, and study controls */
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.settings-row select{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fffefa;color:var(--ink)}
+.backup-actions{display:flex;gap:9px;flex-wrap:wrap}
+.backup-actions button{border:1px solid var(--line);background:#fffefa;color:var(--green);border-radius:11px;padding:11px 13px;font-size:13px}
+.backup-actions button.primary{background:var(--green);border-color:var(--green);color:white}
+.backup-note{font-size:12px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">lingua<span>.</span></div><div class="top-actions"><button class="iconbtn" id="searchBtn" aria-label="Search">⌕</button><button class="iconbtn" id="profileBtn" aria-label="Profile">◯</button></div></header>
+  <main>
+    <section id="libraryView" class="view active">
+      <div class="hero"><div class="eyebrow">A little reading, every day</div><h1>Find your next<br>favorite story.</h1><p>Read naturally. Tap only when you need a little help.</p></div>
+      <div id="continueCard"></div>
+      <div class="filters" id="languageFilters"></div>
+      <div class="filters" id="levelFilters" style="padding-top:0"></div>
+      <article class="reading-card" style="margin-top:4px;padding:16px">
+        <div class="eyebrow">New · Language engine</div>
+        <h2 style="font:22px Georgia,serif;margin:7px 0">Try any sentence</h2>
+        <p class="smallmuted" style="margin:0 0 12px">Split text into words, then tap a word for a dictionary lookup.</p>
+        <div class="vocab-tools" style="margin-bottom:9px"><select id="engineLang" aria-label="Text language"><option value="zh">Chinese</option><option value="ja">Japanese</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="es">Spanish</option></select></div>
+        <textarea id="engineInput" rows="2" placeholder="Paste a sentence in your target language…" style="width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;font:16px/1.5 -apple-system;background:#fffefa;color:var(--ink);resize:vertical"></textarea>
+        <button id="engineAnalyze" class="tool" style="margin-top:9px;background:var(--green);color:white;border-color:var(--green)">Analyze sentence →</button>
+        <div id="engineOutput" style="margin-top:12px;line-height:2"></div>
+        <p id="engineNote" class="smallmuted" style="margin:8px 0 0">Core segmentation works offline in modern Safari. Online dictionary and translation lookups are optional.</p>
+      </article>
+      <div class="section-head"><h2 id="libraryHeading">Explore stories</h2><span class="smallmuted" id="storyCount"></span></div>
+      <div class="cards" id="storyCards"></div>
+    </section>
+    <section id="readerView" class="view">
+      <div class="reader-head"><button class="back" id="backBtn">← Library</button><div class="reader-tools"><button class="tool" id="audioBtn">▶ Listen</button><button class="tool" id="fontBtn">A− / A+</button></div></div>
+      <div class="story-kicker" id="readerKicker"></div><h1 class="reader-title" id="readerTitle"></h1><p class="reader-sub" id="readerSub"></p>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div id="sentenceArea"></div>
+      <div class="reader-footer"><button id="prevBtn">← Previous</button><span class="smallmuted" id="sentenceCount"></span><button class="primary" id="nextBtn">Next →</button></div>
+    </section>
+    <section id="vocabView" class="view">
+      <div class="hero"><div class="eyebrow">Your personal collection</div><h1>Words worth<br>remembering.</h1><p>Every word you save lives here, ready for another look.</p></div>
+      <div class="section-head"><h2>Saved vocabulary</h2><span class="smallmuted" id="vocabCount"></span></div><div class="vocab-tools"><select id="vocabLang"><option value="all">All languages</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="es">Spanish</option><option value="zh">Chinese</option><option value="ja">Japanese</option></select><input id="vocabSearch" placeholder="Find a saved word…" aria-label="Search saved vocabulary"><button id="exportVocab">Export CSV</button></div><div id="studyCard" class="review-panel" style="display:none"><div class="eyebrow">Spaced repetition · <span id="dueCount">0 due</span></div><div class="study-word" id="studyWord"></div><div class="study-answer" id="studyAnswer">Think of the meaning, then reveal it.</div><div style="text-align:center"><button id="revealStudy">Reveal answer</button></div><div class="review-ratings"><button data-rating="again" disabled><strong>Again</strong><span id="againInterval">10 min</span></button><button data-rating="hard" disabled><strong>Hard</strong><span id="hardInterval">1 day</span></button><button data-rating="good" disabled><strong>Good</strong><span id="goodInterval">3 days</span></button><button data-rating="easy" disabled><strong>Easy</strong><span id="easyInterval">7 days</span></button></div><p class="smallmuted" id="reviewHint" style="text-align:center;margin:10px 0 0">Rate how well you remembered it. Lingua schedules the next review.</p></div><div id="vocabList"></div>
+    </section>
+    <section id="progressView" class="view">
+      <div class="hero"><div class="eyebrow">Your journey</div><h1>Small steps<br>add up.</h1><p>Your reading progress across all six languages.</p></div>
+      <div class="dash-grid"><div class="dash-stat"><strong id="streakCount">0</strong><small>Day streak</small></div><div class="dash-stat"><strong id="todayCount">0</strong><small>Stories finished today</small></div><div class="dash-stat"><strong id="dueProgress">0</strong><small>Words due to review</small></div><div class="dash-stat"><strong id="completedTotal">0</strong><small>Stories completed</small></div></div>
+      <div class="reading-card"><div class="section-head"><h2>Daily reading goal</h2><span class="smallmuted" id="goalLabel">0 / 1 story</span></div><div class="goal-track"><span id="goalBar"></span></div><p class="smallmuted" style="margin:0">Finish a story to keep your reading habit moving.</p></div>
+      <div class="reading-card"><div class="section-head"><h2>Your preferences</h2><span class="smallmuted">Stored on this device</span></div><div class="settings-row"><div><strong>Daily story goal</strong><div class="smallmuted">How many stories you aim to finish</div></div><select id="dailyGoalSelect" aria-label="Daily story goal"><option value="1">1 story</option><option value="2">2 stories</option><option value="3">3 stories</option><option value="5">5 stories</option></select></div></div>
+      <div class="reading-card"><div class="section-head"><h2>Backup your Lingua data</h2></div><p class="smallmuted">Export your vocabulary, review schedules, reading progress and preferences to a file. Import it later to restore or move your data to another device.</p><div class="backup-actions"><button class="primary" id="backupExport">↓ Export full backup</button><button id="backupImport">↑ Restore backup</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p class="backup-note" id="backupStatus">Your data stays in this browser unless you export it. Keep a backup somewhere safe.</p></div>
+
+      <div class="reading-card"><div class="section-head"><h2>Reading activity</h2></div><div style="display:flex;gap:30px"><div><div style="font:32px Georgia,serif" id="completedCount">0</div><div class="smallmuted">Stories opened</div></div><div><div style="font:32px Georgia,serif" id="savedCount">0</div><div class="smallmuted">Words saved</div></div></div></div>
+      <div class="section-head"><h2>Languages</h2></div><div id="languageProgress"></div>
+    </section>
+  </main>
+</div>
+<nav class="bottomnav"><div class="navinner"><button class="navitem active" data-view="libraryView"><b>⌂</b>Library</button><button class="navitem" data-view="vocabView"><b>▤</b>Vocabulary</button><button class="navitem" data-view="progressView"><b>◷</b>Progress</button></div></nav>
+<div class="word-sheet" id="wordSheet"><div class="sheet"><div class="grab"></div><div class="sheet-top"><div><h2 class="word-big" id="sheetWord"></h2><p class="word-phonetic" id="sheetPhonetic"></p></div><button class="close" id="closeSheet">✕</button></div><p class="meaning" id="sheetMeaning"></p><p class="detail" id="sheetDetail"></p><p class="detail" id="engineStatus">Offline dictionary ready.</p><div class="sheet-actions"><button id="contextLookup">⌕ Context lookup</button><button id="speakWord">▶ Hear word</button><button class="save" id="saveWord">＋ Save word</button></div></div></div>
+<script src="./language-engine.js"></script><script src="./learning-model.js"></script><script src="./story-library.js"></script><script src="./legacy-story-expansions.js"></script>
+<script>
+const LANGS=[
+ {id:'all',label:'All languages',flag:'✦'},
+ {id:'fr',label:'French',flag:'🇫🇷',name:'French'},
+ {id:'de',label:'German',flag:'🇩🇪',name:'German'},
+ {id:'it',label:'Italian',flag:'🇮🇹',name:'Italian'},
+ {id:'es',label:'Spanish',flag:'🇪🇸',name:'Spanish'},
+ {id:'zh',label:'Chinese',flag:'🇨🇳',name:'Chinese'},
+ {id:'ja',label:'Japanese',flag:'🇯🇵',name:'Japanese'}
+];
+const STORIES=[
+{id:'fr1',lang:'fr',title:'Une journée à Paris',subtitle:'A day in Paris',level:'A1',band:'Beginner',emoji:'🥐',color:'#e8e5d9',desc:'A quiet morning in the city',sentences:[
+{t:[['Marie','Marie','name'],['habite','lives','verb'],['dans','in','prep'],['un','a','article'],['petit','small','adj'],['appartement','apartment','noun'],['à','in','prep'],['Paris','Paris','name']],tr:'Marie lives in a small apartment in Paris.'},
+{t:[['Chaque','Every','adj'],['matin','morning','noun'],[',','', 'punct'],['elle','she','pron'],['ouvre','opens','verb'],['la','the','article'],['fenêtre','window','noun'],['et','and','conj'],['regarde','looks at','verb'],['la','the','article'],['rue','street','noun']],tr:'Every morning, she opens the window and looks at the street.'},
+{t:[['Les','The','article'],['gens','people','noun'],['marchent','walk','verb'],['vite','quickly','adv'],['et','and','conj'],['les','the','article'],['cafés','cafés','noun'],['commencent','begin','verb'],['à','to','prep'],['se','themselves','pron'],['remplir','fill up','verb'],['.','','punct']],tr:'People walk quickly and the cafés begin to fill up.'}
+]},
+{id:'de1',lang:'de',title:'Der kleine Buchladen',subtitle:'The little bookshop',level:'A1',band:'Beginner',emoji:'📚',color:'#dce6df',desc:'A hidden shop on a quiet street',sentences:[
+{t:[['Anna','Anna','name'],['geht','goes','verb'],['jeden','every','adj'],['Samstag','Saturday','noun'],['in','to','prep'],['einen','a','article'],['kleinen','small','adj'],['Buchladen','bookshop','noun'],['.','','punct']],tr:'Anna goes to a small bookshop every Saturday.'},
+{t:[['Der','The','article'],['Laden','shop','noun'],['ist','is','verb'],['alt','old','adj'],[',','','punct'],['aber','but','conj'],['sehr','very','adv'],['gemütlich','cozy','adj'],['.','','punct']],tr:'The shop is old, but very cozy.'}
+]},
+{id:'it1',lang:'it',title:'Il mercato del sabato',subtitle:'The Saturday market',level:'A1',band:'Beginner',emoji:'🍋',color:'#efe4c9',desc:'Fresh fruit and familiar faces',sentences:[
+{t:[['Ogni','Every','adj'],['sabato','Saturday','noun'],['Luca','Luca','name'],['va','goes','verb'],['al','to the','prep'],['mercato','market','noun'],['con','with','prep'],['sua','his','adj'],['madre','mother','noun'],['.','','punct']],tr:'Every Saturday Luca goes to the market with his mother.'},
+{t:[['Comprano','They buy','verb'],['frutta','fruit','noun'],[',','','punct'],['pane','bread','noun'],['e','and','conj'],['formaggio','cheese','noun'],['fresco','fresh','adj'],['.','','punct']],tr:'They buy fruit, bread and fresh cheese.'}
+]},
+{id:'es1',lang:'es',title:'Una tarde en el parque',subtitle:'An afternoon in the park',level:'A1',band:'Beginner',emoji:'🌳',color:'#dce7d9',desc:'A sunny afternoon outdoors',sentences:[
+{t:[['Después','After','prep'],['del','of the','prep'],['trabajo','work','noun'],[',','','punct'],['Sofía','Sofía','name'],['camina','walks','verb'],['por','through','prep'],['el','the','article'],['parque','park','noun'],['.','','punct']],tr:'After work, Sofía walks through the park.'},
+{t:[['Hay','There are','verb'],['niños','children','noun'],['que','who','pron'],['juegan','play','verb'],['y','and','conj'],['personas','people','noun'],['que','who','pron'],['leen','read','verb'],['bajo','under','prep'],['los','the','article'],['árboles','trees','noun'],['.','','punct']],tr:'There are children playing and people reading under the trees.'}
+]},
+{id:'zh1',lang:'zh',title:'我的一天',subtitle:'My day',level:'A1',band:'Beginner',emoji:'☀️',color:'#eadfd6',desc:'A simple day in the city',sentences:[
+{t:[['我','I','pron','wǒ'],['早上','morning','noun','zǎoshang'],['七点','seven o’clock','time','qī diǎn'],['起床','get up','verb','qǐchuáng'],['。','','punct']],tr:'I get up at seven in the morning.'},
+{t:[['我','I','pron','wǒ'],['喝','drink','verb','hē'],['一杯','a cup of','measure','yì bēi'],['咖啡','coffee','noun','kāfēi'],['，','','punct'],['然后','then','adv','ránhòu'],['去','go','verb','qù'],['上班','go to work','verb','shàngbān'],['。','','punct']],tr:'I drink a cup of coffee, then go to work.'}
+]},
+{id:'ja1',lang:'ja',title:'小さな喫茶店',subtitle:'The little café',level:'A1',band:'Beginner',emoji:'☕',color:'#e6dfd8',desc:'A peaceful café in the neighborhood',sentences:[
+{t:[['私','I','pron','わたし'],['は','topic particle','particle','は'],['小さな','small','adj','ちいさな'],['喫茶店','café','noun','きっさてん'],['に','to','particle','に'],['行きます','go','verb','いきます'],['。','','punct']],tr:'I go to a small café.'},
+{t:[['店','shop','noun','みせ'],['は','topic particle','particle','は'],['静か','quiet','adj','しずか'],['で','and; connective','particle','で'],['、','','punct'],['コーヒー','coffee','noun','コーヒー'],['は','topic particle','particle','は'],['とても','very','adv','とても'],['おいしい','delicious','adj','おいしい'],['です','is','verb','です'],['。','','punct']],tr:'The shop is quiet, and the coffee is very good.'}
+]}
+,{"id":"fr2","lang":"fr","title":"Le train du dimanche","subtitle":"The Sunday train","level":"A2","band":"Beginner","emoji":"🚆","color":"#dce5e7","desc":"A journey to visit an old friend","sentences":[{"t":[["Dimanche","Sunday","noun"],["matin","morning","noun"],[",","","punct"],["Élise","Élise","name"],["prend","takes","verb"],["le","the","article"],["train","train","noun"],["pour","to","prep"],["rendre","pay","verb"],["visite","visit","noun"],["à","to","prep"],["son","her","adj"],["amie","friend","noun"],["Claire","Claire","name"],[".","","punct"]],"tr":"On Sunday morning, Élise takes the train to visit her friend Claire."},{"t":[["Pendant","During","prep"],["le","the","article"],["voyage","journey","noun"],[",","","punct"],["elle","she","pron"],["lit","reads","verb"],["un","a","article"],["roman","novel","noun"],["et","and","conj"],["regarde","watches","verb"],["les","the","article"],["champs","fields","noun"],["défiler","pass by","verb"],[".","","punct"]],"tr":"During the journey, she reads a novel and watches the fields go by."}]},{"id":"de2","lang":"de","title":"Ein Wochenende am See","subtitle":"A weekend at the lake","level":"A2","band":"Beginner","emoji":"🏞️","color":"#dce7e3","desc":"A relaxing trip outside the city","sentences":[{"t":[["Am","On the","prep"],["Freitagabend","Friday evening","noun"],["fahren","travel","verb"],["Mia","Mia","name"],["und","and","conj"],["ihr","her","pron"],["Bruder","brother","noun"],["zum","to the","prep"],["See","lake","noun"],[".","","punct"]],"tr":"On Friday evening, Mia and her brother travel to the lake."},{"t":[["Sie","They","pron"],["wollen","want","verb"],["dort","there","adv"],["wandern","hike","verb"],[",","","punct"],["Fotos","photos","noun"],["machen","take","verb"],["und","and","conj"],["am","by the","prep"],["Wasser","water","noun"],["entspannen","relax","verb"],[".","","punct"]],"tr":"They want to hike there, take photos, and relax by the water."}]},{"id":"it2","lang":"it","title":"Una casa in collina","subtitle":"A house on the hill","level":"A2","band":"Beginner","emoji":"🏡","color":"#e8e1d2","desc":"A family visits the countryside","sentences":[{"t":[["La","The","article"],["casa","house","noun"],["dei","of the","prep"],["nonni","grandparents","noun"],["si","itself","pron"],["trova","is located","verb"],["su","on","prep"],["una","a","article"],["collina","hill","noun"],["verde","green","adj"],[".","","punct"]],"tr":"The grandparents’ house is on a green hill."},{"t":[["Dalla","From the","prep"],["terrazza","terrace","noun"],["si","one","pron"],["vedono","can see","verb"],["i","the","article"],["campi","fields","noun"],["e","and","conj"],["un","a","article"],["piccolo","small","adj"],["fiume","river","noun"],[".","","punct"]],"tr":"From the terrace, you can see the fields and a small river."}]},{"id":"es2","lang":"es","title":"El viaje inesperado","subtitle":"The unexpected trip","level":"A2","band":"Beginner","emoji":"🧳","color":"#e8e2d6","desc":"A last-minute change of plans","sentences":[{"t":[["Lucía","Lucía","name"],["había","had","verb"],["planeado","planned","verb"],["visitar","to visit","verb"],["a","to","prep"],["su","her","adj"],["prima","cousin","noun"],["el","the","article"],["sábado","Saturday","noun"],[".","","punct"]],"tr":"Lucía had planned to visit her cousin on Saturday."},{"t":[["Pero","But","conj"],["el","the","article"],["tren","train","noun"],["se","itself","pron"],["canceló","was cancelled","verb"],["y","and","conj"],["tuvo","she had","verb"],["que","to","prep"],["buscar","look for","verb"],["otra","another","adj"],["solución","solution","noun"],[".","","punct"]],"tr":"But the train was cancelled, and she had to find another solution."}]},{"id":"zh2","lang":"zh","title":"周末去旅行","subtitle":"A weekend trip","level":"A2","band":"Beginner","emoji":"🧭","color":"#e7dfd8","desc":"Planning a short trip with friends","sentences":[{"t":[["这个","this","determiner","zhège"],["周末","weekend","noun","zhōumò"],["，","","punct"],["我们","we","pron","wǒmen"],["打算","plan to","verb","dǎsuàn"],["去","go","verb","qù"],["附近","nearby","noun","fùjìn"],["的","modifier particle","particle","de"],["小镇","small town","noun","xiǎozhèn"],["玩","have fun","verb","wán"],["。","","punct"]],"tr":"This weekend, we plan to visit a nearby small town."},{"t":[["朋友","friend","noun","péngyou"],["已经","already","adv","yǐjīng"],["订好","booked","verb","dìng hǎo"],["了","completed action particle","particle","le"],["一家","one (measure + family)","measure","yì jiā"],["旅馆","inn","noun","lǚguǎn"],["，","","punct"],["所以","so","conj","suǒyǐ"],["我们","we","pron","wǒmen"],["不用","do not need to","verb","bú yòng"],["担心","worry","verb","dānxīn"],["住宿","accommodation","noun","zhùsù"],["。","","punct"]],"tr":"My friend has already booked an inn, so we do not need to worry about accommodation."}]},{"id":"ja2","lang":"ja","title":"週末の小旅行","subtitle":"A short weekend trip","level":"A2","band":"Beginner","emoji":"🚲","color":"#e4e3d9","desc":"Exploring a nearby town","sentences":[{"t":[["週末","weekend","noun","しゅうまつ"],["、","","punct"],["友達","friend","noun","ともだち"],["と","with","particle","と"],["一緒に","together","adv","いっしょに"],["近く","nearby","noun","ちかく"],["の","of","particle","の"],["町","town","noun","まち"],["へ","to","particle","へ"],["出かけました","went out","verb","でかけました"],["。","","punct"]],"tr":"On the weekend, I went out to a nearby town with a friend."},{"t":[["駅","station","noun","えき"],["の","of","particle","の"],["近く","near","noun","ちかく"],["で","at","particle","で"],["古い","old","adj","ふるい"],["喫茶店","café","noun","きっさてん"],["を","object particle","particle","を"],["見つけて","found","verb","みつけて"],["、","","punct"],["ゆっくり","slowly","adv","ゆっくり"],["昼ご飯","lunch","noun","ひるごはん"],["を","object particle","particle","を"],["食べました","ate","verb","たべました"],["。","","punct"]],"tr":"Near the station, we found an old café and ate lunch slowly."}]},{"id":"fr3","lang":"fr","title":"Changer de perspective","subtitle":"Changing perspective","level":"B1","band":"Intermediate","emoji":"🪟","color":"#dfe6e0","desc":"A new habit changes an ordinary week","sentences":[{"t":[["Depuis","For","prep"],["quelques","a few","adj"],["mois","months","noun"],[",","","punct"],["Nicolas","Nicolas","name"],["essaie","tries","verb"],["de","to","prep"],["rentrer","return","verb"],["chez","to","prep"],["lui","himself","pron"],["à","at","prep"],["pied","foot","noun"],["plutôt","rather","adv"],["qu’en","than by","prep"],["métro","subway","noun"],[".","","punct"]],"tr":"For a few months, Nicolas has been trying to walk home instead of taking the subway."},{"t":[["Ce","This","determiner"],["changement","change","noun"],["lui","to him","pron"],["permet","allows","verb"],["de","to","prep"],["découvrir","discover","verb"],["des","some","article"],["rues","streets","noun"],["qu’il","that he","pron"],["ne","not","adv"],["connaissait","knew","verb"],["pas","not","adv"],["auparavant","before","adv"],[".","","punct"]],"tr":"This change allows him to discover streets he did not know before."}]},{"id":"de3","lang":"de","title":"Eine neue Gewohnheit","subtitle":"A new habit","level":"B1","band":"Intermediate","emoji":"🚶","color":"#dce6e1","desc":"Finding time for a slower routine","sentences":[{"t":[["Früher","Previously","adv"],["hat","has","verb"],["Lea","Lea","name"],["ihren","her","pron"],["Tag","day","noun"],["immer","always","adv"],["mit","with","prep"],["dem","the","article"],["Handy","phone","noun"],["begonnen","begun","verb"],[".","","punct"]],"tr":"Previously, Lea always started her day with her phone."},{"t":[["Inzwischen","By now","adv"],["lässt","leaves","verb"],["sie","she","pron"],["es","it","pron"],["bis","until","prep"],["nach","after","prep"],["dem","the","article"],["Frühstück","breakfast","noun"],["liegen","lying","verb"],["und","and","conj"],["fühlt","feels","verb"],["sich","herself","pron"],["ruhiger","calmer","adj"],[".","","punct"]],"tr":"These days, she leaves it alone until after breakfast and feels calmer."}]},{"id":"it3","lang":"it","title":"Il valore del tempo","subtitle":"The value of time","level":"B1","band":"Intermediate","emoji":"⏳","color":"#e9e2d4","desc":"Learning to make room for what matters","sentences":[{"t":[["Per","For","prep"],["molto","a lot of","adv"],["tempo","time","noun"],[",","","punct"],["Giulia","Giulia","name"],["ha","has","verb"],["accettato","accepted","verb"],["ogni","every","adj"],["invito","invitation","noun"],["per","in order to","prep"],["non","not","adv"],["deludere","disappoint","verb"],["gli","the","article"],["altri","others","pron"],[".","","punct"]],"tr":"For a long time, Giulia accepted every invitation so as not to disappoint others."},{"t":[["Poi","Then","adv"],["ha","has","verb"],["capito","understood","verb"],["che","that","conj"],["dire","to say","verb"],["di","of","prep"],["no","no","adv"],["ogni","every","adj"],["tanto","so often","adv"],["significa","means","verb"],["anche","also","adv"],["rispettare","respect","verb"],["il","the","article"],["proprio","one’s own","adj"],["tempo","time","noun"],[".","","punct"]],"tr":"Then she understood that saying no sometimes also means respecting her own time."}]},{"id":"es3","lang":"es","title":"La ciudad que cambia","subtitle":"The city that changes","level":"B1","band":"Intermediate","emoji":"🏙️","color":"#dce6db","desc":"How a neighborhood adapts over time","sentences":[{"t":[["Cuando","When","conj"],["Daniel","Daniel","name"],["llegó","arrived","verb"],["al","to the","prep"],["barrio","neighborhood","noun"],["hace","ago","verb"],["diez","ten","num"],["años","years","noun"],[",","","punct"],["había","there was","verb"],["más","more","adv"],["tiendas","shops","noun"],["familiares","family-run","adj"],["que","than","conj"],["ahora","now","adv"],[".","","punct"]],"tr":"When Daniel arrived in the neighborhood ten years ago, there were more family-run shops than there are now."},{"t":[["Aunque","Although","conj"],["muchas","many","adj"],["han","have","verb"],["cerrado","closed","verb"],[",","","punct"],["algunos","some","pron"],["vecinos","neighbors","noun"],["han","have","verb"],["creado","created","verb"],["un","a","article"],["mercado","market","noun"],["local","local","adj"],["para","in order to","prep"],["apoyar","support","verb"],["a","to","prep"],["los","the","article"],["pequeños","small","adj"],["productores","producers","noun"],[".","","punct"]],"tr":"Although many have closed, some neighbors have created a local market to support small producers."}]},{"id":"zh3","lang":"zh","title":"城市里的变化","subtitle":"Changes in the city","level":"B1","band":"Intermediate","emoji":"🏙️","color":"#e7dfd7","desc":"A neighborhood project brings people together","sentences":[{"t":[["几年前","a few years ago","time","jǐ nián qián"],["，","","punct"],["这条","this (measure) strip","determiner","zhè tiáo"],["街","street","noun","jiē"],["只有","only had","verb","zhǐ yǒu"],["几家","a few","measure","jǐ jiā"],["小商店","small shops","noun","xiǎo shāngdiàn"],["。","","punct"]],"tr":"A few years ago, this street had only a handful of small shops."},{"t":[["后来","later","adv","hòulái"],["，","","punct"],["居民","residents","noun","jūmín"],["一起","together","adv","yìqǐ"],["整理","renovated","verb","zhěnglǐ"],["了","completed action particle","particle","le"],["旧","old","adj","jiù"],["广场","square","noun","guǎngchǎng"],["，","","punct"],["现在","now","adv","xiànzài"],["那里","there","pron","nàlǐ"],["经常","often","adv","jīngcháng"],["举办","hold","verb","jǔbàn"],["活动","events","noun","huódòng"],["。","","punct"]],"tr":"Later, residents renovated the old square together, and now events are often held there."}]},{"id":"ja3","lang":"ja","title":"町を守る人々","subtitle":"People protecting their town","level":"B1","band":"Intermediate","emoji":"🏘️","color":"#e5e1d8","desc":"Residents work together to preserve a local street","sentences":[{"t":[["この","this","determiner","この"],["町","town","noun","まち"],["では","in","particle","では"],["、","","punct"],["古い","old","adj","ふるい"],["建物","building","noun","たてもの"],["を","object particle","particle","を"],["残す","preserve","verb","のこす"],["ため","for","noun","ため"],["に","for","particle","に"],["住民","residents","noun","じゅうみん"],["が","subject particle","particle","が"],["活動しています","are working","verb","かつどうしています"],["。","","punct"]],"tr":"In this town, residents are working to preserve old buildings."},{"t":[["新しい","new","adj","あたらしい"],["店","shops","noun","みせ"],["を","object particle","particle","を"],["増やす","increase","verb","ふやす"],["だけ","only","particle","だけ"],["で","by","particle","で"],["なく","not","verb","なく"],["、","","punct"],["昔","the past","noun","むかし"],["から","from","particle","から"],["ある","that exist","verb","ある"],["場所","places","noun","ばしょ"],["の","of","particle","の"],["魅力","charm","noun","みりょく"],["も","also","particle","も"],["伝えたい","want to convey","verb","つたえたい"],["そうです","it seems","expression","そうです"],["。","","punct"]],"tr":"They want not only to add new shops, but also to share the charm of places that have been there for generations."}]}
+,{id:'fr4',lang:'fr',title:'Le marché du matin',subtitle:'The morning market',level:'A1',band:'Beginner',emoji:'🍎',color:'#eee2d5',desc:'A simple shopping trip before lunch',sentences:[
+{t:[['Le','The','article'],['samedi','Saturday','noun'],[',','','punct'],['Paul','Paul','name'],['va','goes','verb'],['au','to the','prep'],['marché','market','noun'],['avec','with','prep'],['sa','his','adj'],['sœur','sister','noun'],['.','','punct']],tr:'On Saturday, Paul goes to the market with his sister.'},
+{t:[['Ils','They','pron'],['achètent','buy','verb'],['des','some','article'],['pommes','apples','noun'],[',','','punct'],['du','some','article'],['pain','bread','noun'],['et','and','conj'],['un','a','article'],['fromage','cheese','noun'],['.','','punct']],tr:'They buy apples, bread and cheese.'}
+]},
+{id:'de4',lang:'de',title:'Ein ruhiger Abend',subtitle:'A quiet evening',level:'A1',band:'Beginner',emoji:'🕯️',color:'#e3e5dc',desc:'A calm evening at home',sentences:[
+{t:[['Nach','After','prep'],['der','the','article'],['Arbeit','work','noun'],['kocht','cooks','verb'],['Jonas','Jonas','name'],['eine','a','article'],['Suppe','soup','noun'],['.','','punct']],tr:'After work, Jonas cooks a soup.'},
+{t:[['Dann','Then','adv'],['liest','reads','verb'],['er','he','pron'],['ein','a','article'],['Buch','book','noun'],['und','and','conj'],['trinkt','drinks','verb'],['Tee','tea','noun'],['.','','punct']],tr:'Then he reads a book and drinks tea.'}
+]},
+{id:'it4',lang:'it',title:'Una passeggiata',subtitle:'A walk',level:'A1',band:'Beginner',emoji:'🚶',color:'#e7e3d2',desc:'A short walk through the neighborhood',sentences:[
+{t:[['Dopo','After','prep'],['pranzo','lunch','noun'],[',','','punct'],['Sara','Sara','name'],['fa','takes','verb'],['una','a','article'],['passeggiata','walk','noun'],['nel','in the','prep'],['parco','park','noun'],['.','','punct']],tr:'After lunch, Sara takes a walk in the park.'},
+{t:[['Incontra','She meets','verb'],['un','a','article'],['amico','friend','noun'],['e','and','conj'],['parlano','they talk','verb'],['del','about the','prep'],['fine','weekend','noun'],['.','','punct']],tr:'She meets a friend and they talk about the weekend.'}
+]},
+{id:'es4',lang:'es',title:'La primera clase',subtitle:'The first class',level:'A1',band:'Beginner',emoji:'✏️',color:'#e5e6d9',desc:'A new student starts a language course',sentences:[
+{t:[['Clara','Clara','name'],['llega','arrives','verb'],['a','to','prep'],['la','the','article'],['escuela','school','noun'],['temprano','early','adv'],['.','','punct']],tr:'Clara arrives at school early.'},
+{t:[['La','The','article'],['profesora','teacher','noun'],['saluda','greets','verb'],['a','to','prep'],['los','the','article'],['estudiantes','students','noun'],['y','and','conj'],['empieza','begins','verb'],['la','the','article'],['clase','class','noun'],['.','','punct']],tr:'The teacher greets the students and begins the class.'}
+]},
+{id:'zh4',lang:'zh',title:'在咖啡馆',subtitle:'At the café',level:'A1',band:'Beginner',emoji:'☕',color:'#e8e0d8',desc:'Ordering a drink and finding a seat',sentences:[
+{t:[['今天','today','time','jīntiān'],['下午','afternoon','time','xiàwǔ'],['，','','punct'],['我','I','pron','wǒ'],['和','with','prep','hé'],['朋友','friend','noun','péngyou'],['去','go','verb','qù'],['咖啡馆','café','noun','kāfēiguǎn'],['。','','punct']],tr:'This afternoon, my friend and I go to a café.'},
+{t:[['我','I','pron','wǒ'],['点','order','verb','diǎn'],['一杯','a cup of','measure','yì bēi'],['茶','tea','noun','chá'],['，','','punct'],['朋友','friend','noun','péngyou'],['点','orders','verb','diǎn'],['咖啡','coffee','noun','kāfēi'],['。','','punct']],tr:'I order a cup of tea, and my friend orders coffee.'}
+]},
+{id:'ja4',lang:'ja',title:'雨の日',subtitle:'A rainy day',level:'A1',band:'Beginner',emoji:'☔',color:'#dfe5e7',desc:'Staying inside on a rainy afternoon',sentences:[
+{t:[['今日は','today','time','きょうは'],['雨','rain','noun','あめ'],['です','is','expression','です'],['。','','punct']],tr:'It is raining today.'},
+{t:[['私は','I','pron','わたしは'],['家','home','noun','いえ'],['で','at','particle','で'],['本','a book','noun','ほん'],['を','object particle','particle','を'],['読みます','read','verb','よみます'],['。','','punct']],tr:'I read a book at home.'}
+]}
+
+,
+{id:'fr5',lang:'fr',title:'Le train du dimanche',subtitle:'The Sunday train',level:'A2',band:'Intermediate',emoji:'🚆',color:'#dce8e4',desc:'A weekend trip to the coast',sentences:[
+{t:[['Ce','this','det'],['dimanche','Sunday','noun'],['matin','morning','noun'],[',','', 'punct'],['Lucie','Lucie','name'],['prend','takes','verb'],['le','the','article'],['train','train','noun'],['pour','to','prep'],['aller','go','verb'],['à','to','prep'],['la','the','article'],['mer','sea','noun'],['.','','punct']],tr:'This Sunday morning, Lucie takes the train to go to the seaside.'},
+{t:[['Le','the','article'],['voyage','journey','noun'],['dure','lasts','verb'],['deux','two','number'],['heures','hours','noun'],[',','', 'punct'],['mais','but','conj'],['elle','she','pron'],['ne','not','particle'],['s’ennuie','gets bored','verb'],['pas','not','particle'],['.','','punct']],tr:'The journey takes two hours, but she does not get bored.'},
+{t:[['Elle','she','pron'],['lit','reads','verb'],['un','a','article'],['roman','novel','noun'],['et','and','conj'],['regarde','looks at','verb'],['les','the','article'],['paysages','landscapes','noun'],['par','through','prep'],['la','the','article'],['fenêtre','window','noun'],['.','','punct']],tr:'She reads a novel and looks at the scenery through the window.'}
+]},
+{id:'de5',lang:'de',title:'Ein Wochenende auf dem Land',subtitle:'A weekend in the countryside',level:'A2',band:'Intermediate',emoji:'🌲',color:'#dce6df',desc:'A peaceful visit outside the city',sentences:[
+{t:[['Am','on the','prep'],['Samstag','Saturday','noun'],['fährt','travels','verb'],['Mia','Mia','name'],['mit','with','prep'],['ihrem','her','det'],['Bruder','brother','noun'],['aufs','to the','prep'],['Land','countryside','noun'],['.','','punct']],tr:'On Saturday, Mia travels to the countryside with her brother.'},
+{t:[['Sie','they','pron'],['mieten','rent','verb'],['ein','a','article'],['kleines','small','adj'],['Haus','house','noun'],['in','in','prep'],['der','the','article'],['Nähe','area','noun'],['eines','a','article'],['Sees','lake','noun'],['.','','punct']],tr:'They rent a small house near a lake.'},
+{t:[['Am','in the','prep'],['Abend','evening','noun'],['kochen','cook','verb'],['sie','they','pron'],['zusammen','together','adv'],['und','and','conj'],['spielen','play','verb'],['ein','a','article'],['Kartenspiel','card game','noun'],['.','','punct']],tr:'In the evening, they cook together and play a card game.'}
+]},
+{id:'it5',lang:'it',title:'Una nuova collega',subtitle:'A new colleague',level:'A2',band:'Intermediate',emoji:'👋',color:'#e9e2d8',desc:'Meeting someone at a new job',sentences:[
+{t:[['Questa','this','det'],['mattina','morning','noun'],['arriva','arrives','verb'],['una','a','article'],['nuova','new','adj'],['collega','colleague','noun'],['in','at','prep'],['ufficio','office','noun'],['.','','punct']],tr:'This morning, a new colleague arrives at the office.'},
+{t:[['Si','herself','pron'],['chiama','is called','verb'],['Elena','Elena','name'],['e','and','conj'],['viene','comes','verb'],['da','from','prep'],['Bologna','Bologna','name'],['.','','punct']],tr:'Her name is Elena and she comes from Bologna.'},
+{t:[['Durante','during','prep'],['la','the','article'],['pausa','break','noun'],['pranziamo','we have lunch','verb'],['insieme','together','adv'],['e','and','conj'],['parliamo','we talk','verb'],['dei','about the','prep'],['nostri','our','det'],['viaggi','trips','noun'],['.','','punct']],tr:'During the break, we have lunch together and talk about our trips.'}
+]},
+{id:'es5',lang:'es',title:'Un piso compartido',subtitle:'A shared apartment',level:'A2',band:'Intermediate',emoji:'🏠',color:'#e8e3d8',desc:'Learning to live with new roommates',sentences:[
+{t:[['Hace','ago','verb'],['dos','two','number'],['semanas','weeks','noun'],['que','that','conj'],['comparto','I share','verb'],['piso','apartment','noun'],['con','with','prep'],['dos','two','number'],['estudiantes','students','noun'],['.','','punct']],tr:'I have been sharing an apartment with two students for two weeks.'},
+{t:[['Cada','each','det'],['uno','one','pron'],['tiene','has','verb'],['su','their','det'],['propia','own','adj'],['habitación','room','noun'],[',','', 'punct'],['pero','but','conj'],['usamos','we use','verb'],['la','the','article'],['misma','same','adj'],['cocina','kitchen','noun'],['.','','punct']],tr:'Everyone has their own room, but we use the same kitchen.'},
+{t:[['Por','in the','prep'],['las','the','article'],['noches','evenings','noun'],['solemos','usually','verb'],['cenar','have dinner','verb'],['juntos','together','adv'],['y','and','conj'],['ver','watch','verb'],['una','a','article'],['serie','series','noun'],['.','','punct']],tr:'In the evenings, we usually have dinner together and watch a series.'}
+]},
+{id:'zh5',lang:'zh',title:'周末去爬山',subtitle:'A weekend hike',level:'A2',band:'Intermediate',emoji:'🥾',color:'#dce8df',desc:'A day outdoors with friends',sentences:[
+{t:[['上','last','time','shàng'],['个','classifier','measure','ge'],['周末','weekend','time','zhōumò'],['，','','punct'],['我','I','pron','wǒ'],['和','with','prep','hé'],['两个','two','number','liǎng ge'],['朋友','friends','noun','péngyou'],['一起','together','adv','yìqǐ'],['去','go','verb','qù'],['爬山','hiking','verb','páshān'],['。','','punct']],tr:'Last weekend, two friends and I went hiking together.'},
+{t:[['天气','weather','noun','tiānqì'],['很好','was very good','adj','hěn hǎo'],['，','','punct'],['但是','but','conj','dànshì'],['山路','mountain path','noun','shānlù'],['有点','a little','adv','yǒudiǎn'],['难','difficult','adj','nán'],['。','','punct']],tr:'The weather was very nice, but the mountain trail was a little difficult.'},
+{t:[['我们','we','pron','wǒmen'],['走了','walked','verb','zǒu le'],['三个','three','number','sān ge'],['小时','hours','noun','xiǎoshí'],['，','','punct'],['最后','finally','adv','zuìhòu'],['在','at','prep','zài'],['山顶','summit','noun','shāndǐng'],['拍了','took','verb','pāi le'],['很多','many','det','hěn duō'],['照片','photos','noun','zhàopiàn'],['。','','punct']],tr:'We walked for three hours and finally took lots of photos at the summit.'}
+]},
+{id:'ja5',lang:'ja',title:'週末の小旅行',subtitle:'A short weekend trip',level:'A2',band:'Intermediate',emoji:'🧳',color:'#e5e4dc',desc:'Taking a short trip by train',sentences:[
+{t:[['先週','last week','time','せんしゅう'],['、','','punct'],['友達','friend','noun','ともだち'],['と','with','particle','と'],['電車','train','noun','でんしゃ'],['で','by','particle','で'],['小さな','small','adj','ちいさな'],['町','town','noun','まち'],['へ','to','particle','へ'],['行きました','went','verb','いきました'],['。','','punct']],tr:'Last week, I went to a small town by train with a friend.'},
+{t:[['町','town','noun','まち'],['には','in','particle','には'],['古い','old','adj','ふるい'],['お寺','temple','noun','おてら'],['や','and','particle','や'],['きれいな','beautiful','adj','きれいな'],['公園','park','noun','こうえん'],['が','subject particle','particle','が'],['ありました','there were','verb','ありました'],['。','','punct']],tr:'There was an old temple and a beautiful park in the town.'},
+{t:[['昼ご飯','lunch','noun','ひるごはん'],['に','for','particle','に'],['地元','local','noun','じもと'],['の','of','particle','の'],['料理','food','noun','りょうり'],['を','object particle','particle','を'],['食べて','ate','verb','たべて'],['、','','punct'],['夕方','evening','time','ゆうがた'],['に','at','particle','に'],['帰りました','returned','verb','かえりました'],['。','','punct']],tr:'I ate local food for lunch and returned in the evening.'}
+]}
+
+];
+if(window.LinguaLegacyExpansion)window.LinguaLegacyExpansion(STORIES);
+STORIES.push(...(window.LinguaStoryLibrary || []));
+const $=id=>document.getElementById(id);
+let activeLang='all',activeLevel='all',currentStory=null,sentenceIndex=0,currentWord=null,fontLarge=false,studyWord=null,studyRevealed=false;
+const readJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(_){return fallback}};
+let saved=readJSON('lingua_saved',[]);
+let opened=readJSON('lingua_opened',[]);
+let completed=readJSON('lingua_completed',[]);
+let dailyLog=readJSON('lingua_daily_log',{});
+let activityLog=readJSON('lingua_activity_log',{});
+let dailyGoal=Number(readJSON('lingua_daily_goal',1))||1;
+let lastRead=readJSON('lingua_last_read',null);
+const todayKey=()=>LinguaLearning.dateKey(new Date());
+const dueWords=()=>LinguaLearning.dueWords(saved);
+const saveAll=()=>{localStorage.setItem('lingua_saved',JSON.stringify(saved));localStorage.setItem('lingua_opened',JSON.stringify(opened));localStorage.setItem('lingua_completed',JSON.stringify(completed));localStorage.setItem('lingua_daily_log',JSON.stringify(dailyLog));localStorage.setItem('lingua_activity_log',JSON.stringify(activityLog));localStorage.setItem('lingua_daily_goal',JSON.stringify(dailyGoal));localStorage.setItem('lingua_last_read',JSON.stringify(lastRead))};
+saved=saved.map(w=>({...w,reps:Number(w.reps)||0,intervalDays:Number(w.intervalDays)||0,ease:Number(w.ease)||2.5,dueAt:Number(w.dueAt)||0}));
+function persist(){saveAll();renderContinueCard();}
+function renderFilters(){
+ $('languageFilters').innerHTML=LANGS.map(l=>`<button class="chip ${activeLang===l.id?'active':''}" data-lang="${l.id}">${l.flag} ${l.label}</button>`).join('');
+ $('languageFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeLang=b.dataset.lang;renderFilters();renderCards()});
+ const levels=[['all','All levels'],['Beginner','Beginner'],['Intermediate','Intermediate'],['Advanced','Advanced'],['A1','A1'],['A2','A2'],['B1','B1'],['B2','B2'],['C1','C1'],['C2','C2']];
+ $('levelFilters').innerHTML=levels.map(([v,l])=>`<button class="chip ${activeLevel===v?'active':''}" data-level="${v}">${l}</button>`).join('');
+ $('levelFilters').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeLevel=b.dataset.level;renderFilters();renderCards()});
+}
+function renderCards(){
+ let list=STORIES.filter(s=>(activeLang==='all'||s.lang===activeLang)&&(activeLevel==='all'||s.band===activeLevel||s.level===activeLevel));
+ $('storyCount').textContent=list.length+' stories';
+ $('storyCards').innerHTML=list.map(s=>{let l=LANGS.find(x=>x.id===s.lang);return `<button class="story-card" data-id="${s.id}"><div class="cover" style="background:linear-gradient(135deg,${s.color},#f4f0e8)"><span class="emoji">${s.emoji}</span><span class="langtag">${l.flag} ${l.name.toUpperCase()}</span></div><div class="story-info"><h3>${s.title}</h3><p>${s.desc}</p><div class="meta"><span>${s.band} · ${s.sentences.length} sentences</span><span class="level">${s.level}</span></div></div></button>`}).join('')||'<div class="list-empty">No stories at this level yet.</div>';
+ $('storyCards').querySelectorAll('button').forEach(b=>b.onclick=()=>openStory(b.dataset.id));
+}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===id));document.querySelector('.bottomnav').style.display=id==='readerView'?'none':'flex'}
+document.querySelectorAll('.navitem').forEach(b=>b.onclick=()=>{showView(b.dataset.view);if(b.dataset.view==='vocabView')renderVocab();if(b.dataset.view==='progressView')renderProgress()});
+function markReadingActivity(){activityLog[todayKey()]=1;localStorage.setItem('lingua_activity_log',JSON.stringify(activityLog))}
+function openStory(id){markReadingActivity();currentStory=STORIES.find(s=>s.id===id);sentenceIndex=0;if(!opened.includes(id))opened.push(id);lastRead={id,sentenceIndex:0};persist();$('readerKicker').textContent=LANGS.find(l=>l.id===currentStory.lang).name+' · '+currentStory.level+' · '+currentStory.band;$('readerTitle').textContent=currentStory.title;$('readerSub').textContent=currentStory.subtitle+' · '+currentStory.sentences.length+' sentences'+(currentStory.source&&currentStory.source!=='Original graded story'?' · '+currentStory.source:'');showView('readerView');renderSentence()}
+function renderSentence(){
+ lastRead={id:currentStory.id,sentenceIndex};saveAll();
+ const s=currentStory.sentences[sentenceIndex];let html=s.t.map((w,i)=>{if(w[2]==='punct')return `<span>${w[0]}</span>`;return `<button class="word" data-i="${i}">${w[0]}</button>`}).join((currentStory.lang==='zh'||currentStory.lang==='ja')?'':' ');
+ $('sentenceArea').innerHTML=`<article class="reading-card"><div class="sentence" style="font-size:${fontLarge?27:23}px">${html}</div><div class="sentence-translation" id="sentenceTranslation">${s.tr}</div><div class="sentence-actions"><button class="textbtn" id="revealSentence">Show sentence translation</button><span class="smallmuted">${sentenceIndex+1} of ${currentStory.sentences.length}</span></div></article>`;
+ $('sentenceArea').querySelectorAll('.word').forEach(b=>b.onclick=()=>showWord(Number(b.dataset.i),b));
+ $('revealSentence').onclick=()=>{let el=$('sentenceTranslation');el.classList.toggle('show');$('revealSentence').textContent=el.classList.contains('show')?'Hide sentence translation':'Show sentence translation'};
+ $('sentenceCount').textContent=`${sentenceIndex+1} / ${currentStory.sentences.length}`;$('progressBar').style.width=((sentenceIndex+1)/currentStory.sentences.length*100)+'%';
+ $('prevBtn').disabled=sentenceIndex===0;$('prevBtn').style.opacity=sentenceIndex===0?.4:1;$('nextBtn').textContent=sentenceIndex===currentStory.sentences.length-1?'Finish ✓':'Next →';
+}
+function showWord(i,el){
+ const w=currentStory.sentences[sentenceIndex].t[i];if(w[2]==='punct')return;currentWord={w,story:currentStory};
+ document.querySelectorAll('.word').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');
+ $('sheetWord').textContent=w[0];$('sheetMeaning').textContent=w[1]||'Looking up this word…';$('sheetDetail').textContent='Part of speech: '+(w[2]||'word')+(currentStory.lang==='zh'?' · Mandarin word':currentStory.lang==='ja'?' · Japanese word':'');
+ let phon='';if(currentStory.lang==='zh')phon='Pinyin · '+(w[3]||'');else if(currentStory.lang==='ja')phon='Furigana · '+(w[3]||'');$('sheetPhonetic').textContent=phon;
+ $('engineStatus').textContent='Offline segmentation ready · online dictionaries available when connected';
+ $('saveWord').textContent=saved.some(x=>x.text===w[0]&&x.lang===currentStory.lang)?'✓ Saved':'＋ Save word';$('wordSheet').classList.add('open');
+ // Enrich missing readings/glosses with the language engine; curated story glosses remain primary.
+ const story=currentStory, sentence=story.sentences[sentenceIndex];
+ if(window.LinguaEngine){LinguaEngine.enrich(w[0],story.lang,sentence.t.map(x=>x[0]).join(' ')).then(info=>{
+   if(currentWord?.w!==w)return;
+   if(!w[1]&&info.meaning)$('sheetMeaning').textContent=info.meaning;
+   if(info.reading){$('sheetPhonetic').textContent=(story.lang==='zh'?'Pinyin · ':'Furigana · ')+info.reading;if(!w[3])w[3]=info.reading;}
+   $('sheetDetail').textContent='Part of speech: '+(info.pos||w[2]||'word')+(info.lemma&&info.lemma!==w[0]?' · Dictionary form: '+info.lemma:'');
+   $('engineStatus').textContent=[info.grammar||'',info.example?'Example: '+info.example:'',info.source?'Source: '+info.source:'No dictionary entry found yet. Try Context lookup while online.'].filter(Boolean).join(' · ');
+ }).catch(()=>{});}
+}
+function closeSheet(){$('wordSheet').classList.remove('open');document.querySelectorAll('.word').forEach(x=>x.classList.remove('selected'))}
+$('closeSheet').onclick=closeSheet;$('wordSheet').onclick=e=>{if(e.target===$('wordSheet'))closeSheet()};
+$('saveWord').onclick=()=>{if(!currentWord)return;let {w,story}=currentWord;let exists=saved.some(x=>x.text===w[0]&&x.lang===story.lang);if(!exists){saved.push({text:w[0],meaning:w[1],phonetic:w[3]||'',lang:story.lang,story:story.title,reps:0,intervalDays:0,ease:2.5,dueAt:0});persist();renderVocab()}$('saveWord').textContent=exists?'Already saved':'✓ Saved'};
+function speak(text,lang){if(!('speechSynthesis'in window)){alert('Audio playback is not supported in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=({fr:'fr-FR',de:'de-DE',it:'it-IT',es:'es-ES',zh:'zh-CN',ja:'ja-JP'})[lang]||'en-US';speechSynthesis.speak(u)}
+$('contextLookup').onclick=async()=>{if(!currentWord||!window.LinguaEngine)return;const {w,story}=currentWord;const sentence=story.sentences[sentenceIndex].t.map(x=>x[0]).join((story.lang==='zh'||story.lang==='ja')?'':' ');$('engineStatus').textContent='Checking contextual translation…';const result=await LinguaEngine.translate(w[0],story.lang,sentence);$('engineStatus').textContent=result?'Contextual translation: '+result:'Online translation unavailable right now. Your saved/offline dictionary still works.'};
+$('speakWord').onclick=()=>{if(currentWord)speak(currentWord.w[0],currentWord.story.lang)};
+$('audioBtn').onclick=()=>{let s=currentStory.sentences[sentenceIndex];speak(s.t.map(w=>w[0]).join((currentStory.lang==='zh'||currentStory.lang==='ja')?'':' '),currentStory.lang)};
+$('backBtn').onclick=()=>showView('libraryView');$('prevBtn').onclick=()=>{if(sentenceIndex>0){sentenceIndex--;renderSentence()}};$('nextBtn').onclick=()=>{if(sentenceIndex<currentStory.sentences.length-1){sentenceIndex++;renderSentence()}else {if(!completed.includes(currentStory.id))completed.push(currentStory.id);dailyLog[todayKey()]=(dailyLog[todayKey()]||0)+1;lastRead=null;saveAll();renderProgress();renderContinueCard();showView('libraryView')}};
+$('fontBtn').onclick=()=>{fontLarge=!fontLarge;renderSentence()};
+function renderVocab(){
+ const lang=$('vocabLang').value,query=$('vocabSearch').value.trim().toLowerCase();
+ const filtered=saved.map((w,i)=>({...w,index:i})).filter(w=>(lang==='all'||w.lang===lang)&&(!query||(w.text+' '+w.meaning+' '+w.phonetic).toLowerCase().includes(query)));
+ $('vocabCount').textContent=filtered.length+' / '+saved.length+' words';
+ $('studyCard').style.display=saved.length?'block':'none';
+ $('dueCount').textContent=dueWords().length+' due';
+ $('vocabList').innerHTML=filtered.length?filtered.map(w=>`<div class="saved-row"><div><strong>${escapeHTML(w.text)}</strong><small>${LANGS.find(l=>l.id===w.lang).flag} ${escapeHTML(w.meaning||'Meaning not added')}${w.phonetic?' · '+escapeHTML(w.phonetic):''}<br>${w.reps?`Reviewed ${w.reps} times · next ${w.dueAt>Date.now()?new Date(w.dueAt).toLocaleDateString():'due now'}`:'New · ready to study'}</small></div><button class="iconbtn" data-remove="${w.index}" aria-label="Remove">×</button></div>`).join(''):'<div class="list-empty"><div class="big">▤</div>'+(saved.length?'No saved words match that search.':'Your saved words will appear here.<br>Open a story and tap a word to begin.')+'</div>';
+ $('vocabList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{saved.splice(Number(b.dataset.remove),1);studyWord=null;persist();renderVocab()});
+ if(saved.length&&!studyWord)pickStudyWord();
+ if(studyWord&&!saved.some(w=>w===studyWord))pickStudyWord();
+}
+function pickStudyWord(){
+ if(!saved.length)return;
+ const due=dueWords();
+ if(!due.length){
+   studyWord=null;studyRevealed=false;$('studyWord').textContent='All caught up ✓';
+   $('studyAnswer').textContent='No words are due right now. Come back when your next review is ready.';
+   $('revealStudy').disabled=true;$('revealStudy').textContent='Nothing due';
+   document.querySelectorAll('.review-ratings button').forEach(b=>b.disabled=true);
+   $('reviewHint').textContent='Your saved vocabulary is on schedule.';
+   return;
+ }
+ $('revealStudy').disabled=false;
+ studyWord=due.slice().sort((a,b)=>(a.dueAt||0)-(b.dueAt||0))[0];
+ studyRevealed=false;$('studyWord').textContent=studyWord.text;
+ $('studyAnswer').textContent='Think of the meaning, then reveal it.';
+ $('revealStudy').textContent='Reveal answer';
+ document.querySelectorAll('.review-ratings button').forEach(b=>b.disabled=true);
+ $('reviewHint').textContent=`${due.length} word${due.length===1?'':'s'} ready for review.`;
+ const fmt=ms=>ms<3600000?Math.max(1,Math.round(ms/60000))+' min':Math.round(ms/86400000)+' day'+(Math.round(ms/86400000)===1?'':'s');
+ $('againInterval').textContent='10 min';$('hardInterval').textContent=fmt(Math.max(86400000,(studyWord.intervalDays||1)*1.2*86400000));
+ $('goodInterval').textContent=fmt(Math.max(3*86400000,(studyWord.intervalDays||1)*2.5*86400000));
+ $('easyInterval').textContent=fmt(Math.max(7*86400000,(studyWord.intervalDays||1)*4*86400000));
+}
+function rateStudy(rating){
+ if(!studyWord||!studyRevealed)return;
+ const index=saved.indexOf(studyWord);if(index<0)return;
+ saved[index]=LinguaLearning.scheduleReview(studyWord,rating);
+ studyWord=null;persist();pickStudyWord();renderVocab();renderProgress();
+}
+$('vocabLang').onchange=renderVocab;$('vocabSearch').oninput=renderVocab;
+$('revealStudy').onclick=()=>{if(studyWord){studyRevealed=true;$('studyAnswer').textContent=(studyWord.meaning||'No meaning saved yet')+(studyWord.phonetic?' · '+studyWord.phonetic:'')+(studyWord.story?' · '+studyWord.story:'');$('revealStudy').textContent='Answer revealed';document.querySelectorAll('.review-ratings button').forEach(b=>b.disabled=false)}};
+document.querySelectorAll('.review-ratings button').forEach(b=>b.onclick=()=>rateStudy(b.dataset.rating));
+$('exportVocab').onclick=()=>{if(!saved.length){alert('Save a few words first.');return}const rows=[['Word','Meaning','Reading','Language','Story'],...saved.map(w=>[w.text,w.meaning,w.phonetic,w.lang,w.story])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='lingua-vocabulary.csv';a.click();URL.revokeObjectURL(url)};
+function escapeHTML(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
+function renderContinueCard(){
+ const host=$('continueCard');if(!host)return;
+ const story=lastRead&&STORIES.find(s=>s.id===lastRead.id);
+ host.innerHTML=story?`<div class="continue-card"><div class="continue-icon">${story.emoji}</div><div class="continue-copy"><strong>Pick up where you left off</strong><small>${escapeHTML(story.title)} · sentence ${Math.min((lastRead.sentenceIndex||0)+1,story.sentences.length)} of ${story.sentences.length}</small></div><button id="continueReading">Continue</button></div>`:'';
+ const btn=$('continueReading');if(btn)btn.onclick=()=>{currentStory=story;sentenceIndex=Math.min(lastRead.sentenceIndex||0,story.sentences.length-1);$('readerKicker').textContent=LANGS.find(l=>l.id===story.lang).name+' · '+story.level+' · '+story.band;$('readerTitle').textContent=story.title;$('readerSub').textContent=story.subtitle+' · '+story.sentences.length+' sentences'+(story.source&&story.source!=='Original graded story'?' · '+story.source:'');showView('readerView');renderSentence()};
+}
+function streakLength(){return LinguaLearning.streakLength(activityLog)}
+function renderProgress(){
+ $('completedCount').textContent=opened.length;$('savedCount').textContent=saved.length;
+ $('streakCount').textContent=streakLength();$('todayCount').textContent=dailyLog[todayKey()]||0;
+ $('dueProgress').textContent=dueWords().length;$('completedTotal').textContent=completed.length;
+ const today=dailyLog[todayKey()]||0;$('goalLabel').textContent=`${Math.min(today,dailyGoal)} / ${dailyGoal} story`;$('goalBar').style.width=Math.min(100,today/dailyGoal*100)+'%';
+ $('languageProgress').innerHTML=LANGS.slice(1).map(l=>{let n=completed.filter(id=>STORIES.find(s=>s.id===id)?.lang===l.id).length;let started=opened.filter(id=>STORIES.find(s=>s.id===id)?.lang===l.id).length;return `<div class="saved-row"><div>${l.flag} <strong style="font:16px -apple-system">${l.name}</strong><small>${n} completed · ${started} opened</small></div><span class="smallmuted">${n? 'Completed':'In progress'}</span></div>`}).join('');
+}
+$('searchBtn').onclick=()=>{let q=prompt('Search stories by title or language:');if(q!==null){let match=STORIES.find(s=>(s.title+' '+s.subtitle+' '+s.lang).toLowerCase().includes(q.toLowerCase()));if(match)openStory(match.id);else alert('No matching story in this starter library yet.')}};
+$('profileBtn').onclick=()=>alert('Your reading progress and saved words are stored on this device.');
+$('engineAnalyze').onclick=()=>{
+ const lang=$('engineLang').value, text=$('engineInput').value.trim();
+ if(!text){$('engineNote').textContent='Paste a sentence first.';return;}
+ if(!window.LinguaEngine){$('engineNote').textContent='Language engine did not load.';return;}
+ const parts=LinguaEngine.segment(text,lang);
+ $('engineOutput').innerHTML=parts.map((p,i)=>p.isWord?`<button class="engine-token" data-token="${i}">${escapeHTML(p.text)}</button>`:`<span>${p.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}</span>`).join('');
+ $('engineNote').textContent=`Found ${parts.filter(p=>p.isWord).length} word-like segments using ${typeof Intl!=='undefined'&&Intl.Segmenter?'the browser’s Unicode word segmenter':'the built-in fallback'}. Tap any word.`;
+ $('engineOutput').querySelectorAll('[data-token]').forEach(b=>b.onclick=async()=>{
+   const part=parts[Number(b.dataset.token)];const info=await LinguaEngine.enrich(part.text,lang,text);
+   const meaning=info.meaning||'No bundled definition for this word.';
+   const reading=info.reading?` · ${lang==='zh'?'Pinyin':'Reading'}: ${info.reading}`:'';
+   const box=document.createElement('div');box.className='engine-result';box.textContent=`${part.text}: ${meaning}${reading}`;
+   const old=$('engineOutput').querySelector('.engine-result');if(old)old.remove();$('engineOutput').appendChild(box);
+ });
+};
+
+function exportFullBackup(){
+ const keys=['lingua_saved','lingua_opened','lingua_completed','lingua_daily_log','lingua_activity_log','lingua_daily_goal','lingua_last_read'];
+ const payload={app:'Lingua',formatVersion:1,exportedAt:new Date().toISOString(),data:{}};
+ keys.forEach(k=>{const raw=localStorage.getItem(k);if(raw!==null){try{payload.data[k]=JSON.parse(raw)}catch(_){}}});
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lingua-backup-'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('backupStatus').textContent='Backup exported. Store that JSON file somewhere safe.';
+}
+$('backupExport').onclick=exportFullBackup;
+$('backupImport').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+   const payload=JSON.parse(await file.text());
+   const allowed=['lingua_saved','lingua_opened','lingua_completed','lingua_daily_log','lingua_activity_log','lingua_daily_goal','lingua_last_read'];
+   if(payload.app!=='Lingua'||payload.formatVersion!==1||!payload.data||typeof payload.data!=='object'||Array.isArray(payload.data))throw new Error('This is not a supported Lingua backup.');
+   for(const k of ['lingua_saved','lingua_opened','lingua_completed'])if(k in payload.data&&!Array.isArray(payload.data[k]))throw new Error('Backup data is malformed ('+k+').');
+   for(const k of ['lingua_daily_log','lingua_activity_log'])if(k in payload.data&&(!payload.data[k]||typeof payload.data[k]!=='object'||Array.isArray(payload.data[k])))throw new Error('Backup data is malformed ('+k+').');
+   if('lingua_daily_goal' in payload.data&&! [1,2,3,5].includes(Number(payload.data.lingua_daily_goal)))throw new Error('Backup contains an invalid daily goal.');
+   if(!confirm('Restore this backup? It will replace the Lingua data currently stored in this browser.')){e.target.value='';return;}
+   allowed.forEach(k=>{if(Object.prototype.hasOwnProperty.call(payload.data,k))localStorage.setItem(k,JSON.stringify(payload.data[k]));});
+   $('backupStatus').textContent='Backup restored. Reloading Lingua…';location.reload();
+ }catch(err){$('backupStatus').textContent=err.message||'Could not read that backup file.';}
+ e.target.value='';
+};
+$('dailyGoalSelect').value=String([1,2,3,5].includes(dailyGoal)?dailyGoal:1);
+$('dailyGoalSelect').onchange=e=>{dailyGoal=Number(e.target.value)||1;localStorage.setItem('lingua_daily_goal',JSON.stringify(dailyGoal));renderProgress();};
+
+renderFilters();renderCards();renderContinueCard();renderProgress();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
