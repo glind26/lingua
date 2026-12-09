@@ -2,7 +2,13 @@
 
 Lingua is an iPhone-friendly Progressive Web App for reading graded stories in French, German, Italian, Spanish, Mandarin Chinese and Japanese. It is designed for one person, with local storage and no account, subscription, ads or backend.
 
-## What's new in v10 — deeper Mandarin library\n- **78 stories total:** 12 in French, German, Italian, Spanish and Japanese; 18 in Mandarin.\n- **Six new original Mandarin stories:** three A2, two B1 and one B2, each with 17–24 aligned Chinese/English sentences.\n- New stories explore everyday life, family memory, mountain communities, late-night travel, creative work and reconciliation.\n- Existing reading, vocabulary, progress, backup/restore and language tools remain intact.\n\n## What's new in v9 — story-first expansion
+## What's new in v10 — deeper Mandarin library
+- **78 stories total:** 12 in French, German, Italian, Spanish and Japanese; 18 in Mandarin.
+- **Six new original Mandarin stories:** three A2, two B1 and one B2, each with 17–24 aligned Chinese/English sentences.
+- New stories explore everyday life, family memory, mountain communities, late-night travel, creative work and reconciliation.
+- Existing reading, vocabulary, progress, backup/restore and language tools remain intact.
+
+## What's new in v9 — story-first expansion
 - **72 stories total:** 12 in each of the six supported languages.
 - **18 new substantial stories:** three per language, each with 15 sentence-aligned source/English pairs (270 new translated sentence pairs).
 - **Fixed the original prototypes:** all 30 original 2–3 sentence samples now have five additional sentences each (150 more aligned pairs), so the library no longer contains those tiny prototype fragments.
