@@ -4,7 +4,8 @@ const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const match=html.match(/const STORIES=\[([\s\S]*?)\n\];/);
+const match=html.match(/const STORIES=\[([\s\S]*?)
+\];/);
 assert.ok(match,'Base story collection should be present');
 const sandbox={Intl,window:{}};
 vm.runInNewContext('const STORIES=['+match[1]+']; globalThis.baseStories=STORIES;',sandbox);
