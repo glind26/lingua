@@ -252,7 +252,7 @@ function showWord(i,el){
  const w=currentStory.sentences[sentenceIndex].t[i];if(w[2]==='punct')return;currentWord={w,story:currentStory};
  document.querySelectorAll('.word').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');
  $('sheetWord').textContent=w[0];$('sheetMeaning').textContent=w[1]||'Looking up this word…';$('sheetDetail').textContent='Part of speech: '+(w[2]||'word')+(currentStory.lang==='zh'?' · Mandarin word':currentStory.lang==='ja'?' · Japanese word':'');
- let phon='';if(currentStory.lang==='zh')phon='Pinyin · '+(w[3]||'');else if(currentStory.lang==='ja')phon='Furigana · '+(w[3]||'');$('sheetPhonetic').textContent=phon;
+ let phon='';if(currentStory.lang==='zh')phon='Pinyin · '+(w[3]||'');else if(currentStory.lang==='ja'&&w[3]){const hira=LinguaEngine?.toHiragana(w[3])||w[3];phon='Hiragana · '+hira+'  |  Katakana · '+(LinguaEngine?.toKatakana(hira)||hira);}$('sheetPhonetic').textContent=phon;
  $('engineStatus').textContent='Offline segmentation ready · online dictionaries available when connected';
  $('saveWord').textContent=saved.some(x=>x.text===w[0]&&x.lang===currentStory.lang)?'✓ Saved':'＋ Save word';$('wordSheet').classList.add('open');
  // Enrich missing readings/glosses with the language engine; curated story glosses remain primary.
@@ -260,7 +260,7 @@ function showWord(i,el){
  if(window.LinguaEngine){LinguaEngine.enrich(w[0],story.lang,sentence.t.map(x=>x[0]).join(' ')).then(info=>{
    if(currentWord?.w!==w)return;
    if(!w[1]&&info.meaning)$('sheetMeaning').textContent=info.meaning;
-   if(info.reading){$('sheetPhonetic').textContent=(story.lang==='zh'?'Pinyin · ':'Furigana · ')+info.reading;if(!w[3])w[3]=info.reading;}
+   if(info.reading){if(story.lang==='zh')$('sheetPhonetic').textContent='Pinyin · '+info.reading;else if(story.lang==='ja'){const hira=LinguaEngine.toHiragana(info.reading);$('sheetPhonetic').textContent='Hiragana · '+hira+'  |  Katakana · '+LinguaEngine.toKatakana(hira);}if(!w[3])w[3]=info.reading;}
    $('sheetDetail').textContent='Part of speech: '+(info.pos||w[2]||'word')+(info.lemma&&info.lemma!==w[0]?' · Dictionary form: '+info.lemma:'');
    $('engineStatus').textContent=[info.grammar||'',info.example?'Example: '+info.example:'',info.source?'Source: '+info.source:'No dictionary entry found yet. Try Context lookup while online.'].filter(Boolean).join(' · ');
  }).catch(()=>{});}
