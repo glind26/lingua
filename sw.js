@@ -1,5 +1,5 @@
-const CACHE='lingua-v13';;
-const APP_SHELL=['./','./index.html','./language-engine.js','./learning-model.js','./story-library.js','./legacy-story-expansions.js','./mandarin-story-expansion.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='lingua-v14';
+const APP_SHELL=['./','./index.html','./language-engine.js','./learning-model.js','./story-library.js','./public-books.js','./legacy-story-expansions.js','./mandarin-story-expansion.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
 });
