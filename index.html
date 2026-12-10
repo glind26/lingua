@@ -235,7 +235,7 @@ function renderCards(){
  $('storyCards').innerHTML=list.map(s=>{let l=LANGS.find(x=>x.id===s.lang);return `<button class="story-card" data-id="${s.id}"><div class="cover" style="background:linear-gradient(135deg,${s.color},#f4f0e8)"><span class="emoji">${s.emoji}</span><span class="langtag">${l.flag} ${l.name.toUpperCase()}</span></div><div class="story-info"><h3>${s.title}</h3><p>${s.desc}</p><div class="meta"><span>${s.band} · ${s.sentences.length} sentences</span><span class="level">${s.level}</span></div></div></button>`}).join('')||'<div class="list-empty">No stories at this level yet.</div>';
  $('storyCards').querySelectorAll('button').forEach(b=>b.onclick=()=>openStory(b.dataset.id));
 }
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===id));document.querySelector('.bottomnav').style.display=id==='readerView'?'none':'flex'}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.view===id));document.querySelector('.bottomnav').style.display=(id==='readerView'||id==='bookReaderView')?'none':'flex'}
 document.querySelectorAll('.navitem').forEach(b=>b.onclick=()=>{showView(b.dataset.view);if(b.dataset.view==='vocabView')renderVocab();if(b.dataset.view==='progressView')renderProgress()});
 function markReadingActivity(){activityLog[todayKey()]=1;localStorage.setItem('lingua_activity_log',JSON.stringify(activityLog))}
 function openStory(id){markReadingActivity();currentStory=STORIES.find(s=>s.id===id);sentenceIndex=0;if(!opened.includes(id))opened.push(id);lastRead={id,sentenceIndex:0};persist();$('readerKicker').textContent=LANGS.find(l=>l.id===currentStory.lang).name+' · '+currentStory.level+' · '+currentStory.band;$('readerTitle').textContent=currentStory.title;$('readerSub').textContent=currentStory.subtitle+' · '+currentStory.sentences.length+' sentences'+(currentStory.source&&currentStory.source!=='Original graded story'?' · '+currentStory.source:'');showView('readerView');renderSentence()}
@@ -440,6 +440,7 @@ async function loadPublicBookLanguage(){
 }
 function renderPublicBookSentence(){
  if(!activePublicBook||!currentStory)return;
+ sentenceIndex=bookSentenceIndex;
  const s=currentStory.sentences[bookSentenceIndex];
  const words=s.t.map((w,i)=>w[2]==='punct'?escapeHTML(w[0]):`<button class="word" data-i="${i}">${escapeHTML(w[0])}</button>`).join((bookTargetLanguage==='zh'||bookTargetLanguage==='ja')?'':' ');
  const showEnglish=$('bookShowEnglish').checked&&bookTargetLanguage!=='en';
