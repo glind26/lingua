@@ -95,6 +95,20 @@
     return lexicon.zh[text]?.[2] || '';
   }
 
+  function toHiragana(text) {
+    return Array.from(String(text || ''), ch => {
+      const cp=ch.codePointAt(0);
+      return cp>=0x30A1 && cp<=0x30F6 ? String.fromCodePoint(cp-0x60) : ch;
+    }).join('');
+  }
+
+  function toKatakana(text) {
+    return Array.from(String(text || ''), ch => {
+      const cp=ch.codePointAt(0);
+      return cp>=0x3041 && cp<=0x3096 ? String.fromCodePoint(cp+0x60) : ch;
+    }).join('');
+  }
+
   async function lookupJapanese(text) {
     const key = 'jisho:'+text;
     if (cache[key]) return cache[key];
@@ -195,5 +209,5 @@
     return {parts,wordCount:words.length,language:labels[lang] || lang};
   }
 
-  root.LinguaEngine = {version:'2.0.0',segment,enrich,translate,analyse,locales,labels,lemmaCandidates,grammarHint};
+  root.LinguaEngine = {version:'2.0.0',segment,enrich,translate,analyse,locales,labels,lemmaCandidates,grammarHint,toHiragana,toKatakana};
 })(typeof window !== 'undefined' ? window : globalThis);
