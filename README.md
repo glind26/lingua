@@ -1,8 +1,8 @@
-# Lingua — personal multilingual reading app (v10)
+# Lingua — personal multilingual reading app (v11)
 
 Lingua is an iPhone-friendly Progressive Web App for reading graded stories in French, German, Italian, Spanish, Mandarin Chinese and Japanese. It is designed for one person, with local storage and no account, subscription, ads or backend.
 
-## What's new in v10 — deeper Mandarin library
+## What's new in v11 — public-domain classics shelf\n- Added a dedicated Books tab with two public-domain classics: *Alice's Adventures in Wonderland* and *The Wonderful Wizard of Oz*.\n- Each book starts with an opening selection, includes a direct Project Gutenberg source link, and can be read in English, French, German, Italian, Spanish, Chinese or Japanese.\n- Non-English versions are generated on demand with MyMemory and cached locally; readers can show or hide the original English sentence alongside the translation.\n- Word tapping uses Lingua's existing dictionary and vocabulary tools. The current release includes opening selections, not the complete novels; the source links lead to the full books.\n\n## What's new in v10 — deeper Mandarin library
 - **78 stories total:** 12 in French, German, Italian, Spanish and Japanese; 18 in Mandarin.
 - **Six new original Mandarin stories:** three A2, two B1 and one B2, each with 17–24 aligned Chinese/English sentences.
 - New stories explore everyday life, family memory, mountain communities, late-night travel, creative work and reconciliation.
@@ -28,7 +28,7 @@ Lingua is an iPhone-friendly Progressive Web App for reading graded stories in F
 | Mandarin | *狐狸和葡萄*; *海边的旧灯塔*; *雨天的书店*; plus six v10 stories | A2–B2 |
 | Japanese | *北風と太陽*; *小さな駅の忘れ物*; *森の図書館* | A2, B1, A2 |
 
-## Existing features
+## Existing features\n- Public-domain Books shelf with selectable reading language and optional English side-by-side
 - Combined library with language and CEFR/band filters
 - Tap-to-open word sheets, curated glosses, parts of speech, Mandarin pinyin and Japanese readings
 - Sentence translations hidden until requested
@@ -61,7 +61,7 @@ Saved vocabulary, reading position, completed stories, review schedules, activit
 
 These services are best-effort and may be unavailable, rate-limited, ambiguous or incomplete. The app does not claim full dictionary coverage or professional translation quality. Previously cached lookups may be available offline.
 
-## Content and rights
+## Content and rights\nThe two Books shelf source texts are opening selections from Project Gutenberg eBooks #11 and #55, both identified by Project Gutenberg as public domain in the United States. The full source books are linked from their reading screens. Translations in the Books shelf are generated at runtime by MyMemory, cached on the device and are not professionally reviewed; translation availability depends on the online service. Public-domain status and translation rights can differ by country and edition.\n
 The six fable stories are newly written learner-level retellings based on traditional Aesop plots; no modern copyrighted translation or contemporary children's book text has been copied into the app. The six v10 Mandarin stories, the other twelve v9 stories and the continuations of the original prototype stories are original Lingua practice narratives. Difficulty labels are editorial estimates, not formal CEFR certification. Public-domain status can differ by country and by translation/edition, so future source-text imports must be checked individually before reuse.
 
 ## Known limitations
