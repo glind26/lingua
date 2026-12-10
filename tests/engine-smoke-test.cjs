@@ -20,6 +20,9 @@ for (const [lang, sentence] of Object.entries(samples)) {
   assert.equal(LinguaEngine.version, '2.0.0');
   const zh = await LinguaEngine.enrich('你好', 'zh');
   assert.equal(zh.meaning, 'hello'); assert.equal(zh.reading, 'nǐ hǎo');
+  assert.equal(LinguaEngine.toHiragana('ネコ'),'ねこ');
+  assert.equal(LinguaEngine.toKatakana('ねこ'),'ネコ');
+  assert.equal(LinguaEngine.toKatakana('とうきょう'),'トウキョウ');
   const ja = await LinguaEngine.enrich('猫', 'ja');
   assert.equal(ja.meaning, 'cat'); assert.equal(ja.reading, 'ねこ');
   const fr = await LinguaEngine.enrich('bonjour', 'fr'); assert.equal(fr.meaning, 'hello');
